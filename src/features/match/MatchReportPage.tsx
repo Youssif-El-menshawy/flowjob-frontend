@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '@/shared/api/client';
 import { useMatch, useTailor } from '@/shared/api/queries';
 import { jobPosts, tailorFromMatch } from '@/shared/lib/jobPosts';
-import type { MatchResult } from '@/shared/api/types';
+import type { EligibilityCheck, MatchResult } from '@/shared/api/types';
 import {
   attentionItems,
   categoryOf,
@@ -623,10 +623,37 @@ function Report({ m }: { m: MatchResult }) {
         )}
       </Panel>
 
+      <EligibilitySection checks={m.eligibilityChecks ?? []} />
+
       <ImproveSection m={m} groups={groups} />
 
       <DetailedAnalysis m={m} groups={groups} />
     </div>
+  );
+}
+
+/** Conditions on who may apply (location, student status...). Listed so nothing surprises the user; never scored. */
+function EligibilitySection({ checks }: { checks: EligibilityCheck[] }) {
+  if (checks.length === 0) return null;
+  return (
+    <Panel headingId="eligibility-h" title="Check before applying">
+      <p className="text-[15px] leading-relaxed text-soft">
+        The employer also asks for these. They are about who can apply, not your skills, so they don’t change
+        your score.
+      </p>
+      <ul className="mt-3 flex flex-col gap-2.5">
+        {checks.map((c, i) => (
+          <li key={i} className="rounded-xl bg-bg px-4 py-3">
+            <p className="text-[15px] font-medium break-words">{c.requirement}</p>
+            <p className="mt-0.5 text-[13px] break-words text-soft">
+              {c.status === 'demonstrated' && c.explanation
+                ? c.explanation
+                : 'Your CV doesn’t show this. Make sure you meet it before applying.'}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
 

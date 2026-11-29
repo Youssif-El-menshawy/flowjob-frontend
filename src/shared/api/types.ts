@@ -150,6 +150,13 @@ export interface SuggestedWording {
   suggestion: string;
 }
 
+/** A condition on who may apply (location, student status...): shown on the report, never scored. */
+export interface EligibilityCheck {
+  requirement: string;
+  status?: string;
+  explanation?: string;
+}
+
 export interface MatchResult {
   id: ID;
   cvId: ID;
@@ -176,6 +183,7 @@ export interface MatchResult {
   questions?: string[];
   /** AI-first reports only. */
   qualificationCounts?: Record<RequirementCategory, QualificationCategoryCount>;
+  eligibilityChecks?: EligibilityCheck[];
   model?: string;
   analysisVersion?: string;
   jobUrl?: string;

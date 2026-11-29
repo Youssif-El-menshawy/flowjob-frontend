@@ -139,6 +139,30 @@ describe('overview', () => {
   });
 });
 
+describe('eligibility checks', () => {
+  it('lists conditions on who may apply separately, says they do not change the score', () => {
+    mocks.match.data = {
+      ...base,
+      eligibilityChecks: [
+        { requirement: 'Active student status at a Polish university', status: 'not_shown', explanation: 'Not shown in your CV.' },
+        { requirement: 'Must be based in Poland', status: 'demonstrated', explanation: 'Your CV shows you live in Gdańsk.' },
+      ],
+    };
+    renderReport();
+    const panel = section('Check before applying');
+    expect(within(panel).getByText(/don’t change\s+your score/)).toBeInTheDocument();
+    expect(within(panel).getByText('Active student status at a Polish university')).toBeInTheDocument();
+    expect(within(panel).getByText(/Make sure you meet it before applying/)).toBeInTheDocument();
+    expect(within(panel).getByText('Your CV shows you live in Gdańsk.')).toBeInTheDocument();
+  });
+
+  it('shows no eligibility panel when there are none', () => {
+    mocks.match.data = { ...base, eligibilityChecks: [] };
+    renderReport();
+    expect(screen.queryByText('Check before applying')).toBeNull();
+  });
+});
+
 describe('historical reports', () => {
   it('shows a generated personal summary, never "the candidate", and keeps the original text under About this score', () => {
     mocks.match.data = historical;
