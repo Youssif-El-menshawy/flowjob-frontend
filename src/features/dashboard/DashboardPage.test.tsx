@@ -582,17 +582,18 @@ describe('Dashboard next actions cards and recent list', () => {
     expect(within(nextActions()).getByText('2', { selector: 'span.rounded-full' })).toBeVisible(); // action count
   });
 
-  it('shows at most four action cards and points to the rest', () => {
+  it('lists every action in a list that scrolls inside the card instead of stretching the page', () => {
     mocks.apps = {
       data: Array.from({ length: 6 }, (_, i) => realApp({ id: `f${i}`, company: `Co ${i}`, followUpDate: dateInDays(i) })),
       isLoading: false,
     };
     renderDashboard();
-    expect(within(nextActions()).getAllByRole('listitem')).toHaveLength(4);
-    expect(within(nextActions()).getByRole('link', { name: /2 more actions on Applications/ })).toHaveAttribute(
-      'href',
-      '/app/applications',
-    );
+    expect(within(nextActions()).getAllByRole('listitem')).toHaveLength(6);
+    const list = within(nextActions()).getByRole('region', { name: 'Next actions list' });
+    expect(list).toHaveClass('overflow-y-auto');
+    expect(list).toHaveAttribute('tabindex', '0'); // keyboard users can scroll it
+    expect(nextActions()).toHaveClass('md:absolute'); // the card fills its cell, it does not set the row height
+    expect(within(nextActions()).queryByText(/more actions on Applications/)).toBeNull();
   });
 
   it('lists at most four recent applications', () => {

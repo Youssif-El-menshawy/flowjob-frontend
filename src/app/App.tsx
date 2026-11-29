@@ -36,7 +36,8 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function GuestOnly({ children }: { children: ReactNode }) {
   const { status } = useAuth();
-  if (status === 'loading') return <PageLoader />;
+  // Show the form straight away while the saved session is checked: a server waking from sleep can take a
+  // minute to answer, and someone who is signed in is still sent to the app as soon as it does.
   if (status === 'authenticated') return <Navigate to="/app" replace />;
   return <>{children}</>;
 }

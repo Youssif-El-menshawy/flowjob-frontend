@@ -172,3 +172,12 @@ describe('Job Match route structure', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Backend Engineer' })).toBeNull();
   });
 });
+
+describe('guest pages while the session is still being checked', () => {
+  it('shows the login form immediately instead of a spinner (a sleeping server can take a minute to answer)', async () => {
+    mocks.status = 'loading';
+    renderApp(['/login']);
+    expect(await screen.findByText('LOGIN PAGE')).toBeInTheDocument();
+    mocks.status = 'authenticated';
+  });
+});

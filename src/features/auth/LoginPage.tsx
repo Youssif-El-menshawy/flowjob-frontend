@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '@/shared/api/client';
-import { useDocumentTitle } from '@/shared/lib/hooks';
+import { useDocumentTitle, useSlowHint } from '@/shared/lib/hooks';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Field';
 import { useAuth } from './AuthProvider';
@@ -25,6 +25,7 @@ export default function LoginPage() {
   const loc = useLocation() as { state?: { from?: string } };
   const [formError, setFormError] = useState('');
   const { register, handleSubmit, formState } = useForm<Form>({ resolver: zodResolver(schema) });
+  const slow = useSlowHint(formState.isSubmitting);
 
   const onSubmit = async (v: Form) => {
     setFormError('');
@@ -76,6 +77,11 @@ export default function LoginPage() {
           <span>Log in</span>
           <Icon.arrowRight />
         </Button>
+        {slow && (
+          <p role="status" className="text-center text-sm text-soft">
+            Waking up the server. After a quiet spell this can take up to a minute.
+          </p>
+        )}
       </form>
       <p className="mt-8 text-center text-sm text-soft">
         Don’t have an account?{' '}

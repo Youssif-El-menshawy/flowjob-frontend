@@ -112,10 +112,13 @@ function withCookie<T>(work: () => Promise<T>): Promise<T> {
   return result;
 }
 
+export const AUTH_TIMEOUT_MS = 75_000;
+
 async function withAuthTimeout<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T> {
   const controller = new AbortController();
   let timedOut = false;
-  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 10_000);
+  // The hosted backend sleeps when idle and takes up to a minute to wake, so allow that before calling it down.
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, AUTH_TIMEOUT_MS);
   try {
     return await work(controller.signal);
   } catch (error) {

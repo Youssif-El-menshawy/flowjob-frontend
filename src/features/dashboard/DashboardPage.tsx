@@ -19,7 +19,7 @@ import { Skeleton } from '@/shared/ui/Spinner';
 import { buildNextActions, isClosed, whenChip, type NextAction } from './nextActions';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const MAX_ACTIONS = 4;
+const MAX_ACTIONS = 20; // the list scrolls inside its card
 /** Phones show four recent applications; wider layouts three, so the card lines up with the match card. */
 const RECENT = 4;
 
@@ -95,7 +95,9 @@ function NextActions({ actions, gmailAvailable, suggestion }: {
   const shown = actions.slice(0, MAX_ACTIONS);
   const more = actions.length - shown.length;
   return (
-    <Card className="flex h-full flex-col p-5 animate-in sm:p-6">
+    // From tablet up the card fills its grid cell instead of setting the row height, so a long list scrolls
+    // inside the card and never stretches the Application overview beside it.
+    <Card className="flex h-full flex-col p-5 animate-in sm:p-6 md:absolute md:inset-0">
       <div className="mb-4 flex items-center gap-2.5">
         <h2 className="text-[17px] font-semibold">Next actions</h2>
         {actions.length > 0 && (
@@ -105,7 +107,12 @@ function NextActions({ actions, gmailAvailable, suggestion }: {
         )}
       </div>
       {shown.length ? (
-        <div className="@container">
+        <div
+          className="@container -mr-2 max-h-[26rem] min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2 md:max-h-none"
+          tabIndex={actions.length > 2 ? 0 : undefined}
+          role="region"
+          aria-label="Next actions list"
+        >
           <ul className="grid gap-3 @md:grid-cols-2">
             {shown.map((a, i) => (
               // An odd last card takes the full row, so two columns never leave a half-empty row.
@@ -737,7 +744,7 @@ export default function DashboardPage() {
           <div className="min-w-0">
             <Overview apps={list} />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 md:relative md:min-h-[20rem]">
             <NextActions actions={actions} gmailAvailable={!!gmail.data?.available || gmailConnected} suggestion={suggestion} />
           </div>
           <div className="min-w-0">

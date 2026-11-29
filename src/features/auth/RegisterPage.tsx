@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError } from '@/shared/api/client';
-import { useDocumentTitle } from '@/shared/lib/hooks';
+import { useDocumentTitle, useSlowHint } from '@/shared/lib/hooks';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Field';
@@ -41,6 +41,7 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: { name: '', email: '', password: '' },
   });
+  const slow = useSlowHint(formState.isSubmitting);
   const score = passwordScore(watch('password') ?? '');
 
   const onSubmit = async (v: Form) => {
@@ -126,6 +127,11 @@ export default function RegisterPage() {
           <span>Create account</span>
           <Icon.arrowRight />
         </Button>
+        {slow && (
+          <p role="status" className="text-center text-sm text-soft">
+            Waking up the server. After a quiet spell this can take up to a minute.
+          </p>
+        )}
       </form>
       <p className="mt-8 text-center text-sm text-soft">
         Already have an account?{' '}

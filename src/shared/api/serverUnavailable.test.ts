@@ -118,7 +118,10 @@ describe('network failure (server unreachable)', () => {
     })));
 
     client.authSession.initialize();
-    await vi.advanceTimersByTimeAsync(10_000);
+    // A sleeping host gets time to wake up first (it can take close to a minute).
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(client.authSession.getSnapshot().status).toBe('loading');
+    await vi.advanceTimersByTimeAsync(client.AUTH_TIMEOUT_MS - 60_000);
     expect(client.authSession.getSnapshot().status).toBe('unavailable');
   });
 

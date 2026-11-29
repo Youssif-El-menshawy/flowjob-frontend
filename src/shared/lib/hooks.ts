@@ -40,3 +40,17 @@ export function useDebouncedValue<T>(value: T, delay = 700): T {
   }, [value, delay]);
   return debounced;
 }
+
+/** True once `active` has stayed true for `afterMs`: for "this is taking a while" hints. */
+export function useSlowHint(active: boolean, afterMs = 4000): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), afterMs);
+    return () => clearTimeout(timer);
+  }, [active, afterMs]);
+  return slow;
+}
