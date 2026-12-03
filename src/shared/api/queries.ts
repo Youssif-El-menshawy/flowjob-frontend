@@ -282,6 +282,16 @@ export function useSyncGmail() {
   });
 }
 
+/** Ask to be allowed to connect Gmail (invite-only while the Google app is in testing). */
+export function useRequestGmailAccess() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { email: string }) =>
+      api<GmailStatus>('/gmail/access-request', { method: 'POST', json: body }),
+    onSuccess: (status) => qc.setQueryData(qk.gmail, status),
+  });
+}
+
 export function useDisconnectGmail() {
   const refresh = useRefreshGmailData();
   return useMutation({

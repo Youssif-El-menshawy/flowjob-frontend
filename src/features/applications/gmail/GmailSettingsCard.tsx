@@ -9,6 +9,7 @@ import { Icon } from '@/shared/ui/Icons';
 import { ConfirmDialog, useToast } from '@/shared/ui/Overlay';
 import { Spinner } from '@/shared/ui/Spinner';
 import { GmailConnectDialog } from './GmailConnectDialog';
+import { connectLabel, needsGmailAccess } from './gmailLabels';
 import { useGmailOAuth } from './useGmailOAuth';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -144,6 +145,7 @@ export function GmailSettingsCard() {
       <GmailConnectDialog
         open={dialog !== null}
         reconnect={dialog === 'reconnect'}
+        access={gmail.data?.access}
         loading={oauth.isPending}
         onClose={() => setDialog(null)}
         onContinue={() => oauth.begin(dialog ?? 'connect')}
@@ -179,13 +181,15 @@ export function GmailSettingsCard() {
   }
 
   if (state === 'not_connected') {
+    const invite = needsGmailAccess(g);
+    const requested = invite && !!g.access?.request;
     return (
       <>
         <Shell
-          status={{ label: 'Not connected', tone: 'muted' }}
+          status={{ label: requested ? 'Access requested' : invite ? 'Invite only' : 'Not connected', tone: 'muted' }}
           actions={
-            <Button size="sm" onClick={() => setDialog('connect')}>
-              Connect Gmail
+            <Button size="sm" variant={requested ? 'secondary' : undefined} onClick={() => setDialog('connect')}>
+              {connectLabel(g)}
             </Button>
           }
         >
@@ -193,6 +197,13 @@ export function GmailSettingsCard() {
             Add applications from confirmation emails and keep track of interviews, offers and replies. You approve
             every status change.
           </p>
+          {invite && (
+            <p className="text-sm leading-relaxed text-soft">
+              {requested
+                ? `Access requested for ${g.access!.request!.email}. We will email you when it is ready, then connect here.`
+                : 'While FlowJob is in testing, Gmail works for approved accounts only. Request access and we will add you.'}
+            </p>
+          )}
         </Shell>
         {dialogs}
       </>

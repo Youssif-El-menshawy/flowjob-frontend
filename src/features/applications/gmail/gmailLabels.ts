@@ -1,4 +1,12 @@
-import type { ActivityType, GmailReview } from '@/shared/api/types';
+import type { ActivityType, GmailReview, GmailStatus } from '@/shared/api/types';
+
+/** Gmail is invite-only for this account: connecting first needs an approved access request. */
+export const needsGmailAccess = (g?: GmailStatus | null) =>
+  !!g && g.connection.state === 'not_connected' && g.access?.approved === false;
+
+/** The Connect button's label, which says when access has to be requested first. */
+export const connectLabel = (g?: GmailStatus | null) =>
+  needsGmailAccess(g) ? (g!.access!.request ? 'Gmail access requested' : 'Request Gmail access') : 'Connect Gmail';
 
 export const ACTIVITY_LABEL: Record<ActivityType | 'other', string> = {
   application_confirmation: 'Application confirmed',
