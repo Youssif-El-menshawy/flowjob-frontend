@@ -722,3 +722,57 @@ describe('interruption protection with Gmail', () => {
     expect(unload()).toBe(true);
   });
 });
+
+describe('Gmail access requests (invite-only while the Google app is in testing)', () => {
+  const inviteOnly: GmailStatus = { ...disconnected, access: { approved: false, request: null } };
+  const requested: GmailStatus = {
+    ...disconnected,
+    access: { approved: false, request: { email: 'vera@gmail.com', status: 'pending', requestedAt: '2026-12-04T10:00:00Z' } },
+  };
+
+  it('asks unapproved accounts for their Gmail address instead of sending them to Google', async () => {
+    let state = inviteOnly;
+    backend(() => state, (path, method) => {
+      if (path === '/gmail/access-request' && method === 'POST') {
+        state = requested;
+        return Response.json(requested);
+      }
+      return undefined;
+    });
+    renderAt('/app/applications');
+    fireEvent.click(await screen.findByRole('button', { name: 'Request Gmail access' }));
+    const dialog = screen.getByRole('dialog', { name: 'Request Gmail access' });
+    expect(within(dialog).queryByRole('button', { name: 'Continue to Google' })).toBeNull();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send request' }));
+    expect(await within(dialog).findByText('Enter the Gmail address you want to connect.')).toBeVisible();
+    expect(sent('POST', '/gmail/access-request')).toHaveLength(0);
+
+    fireEvent.change(within(dialog).getByLabelText('Gmail address'), { target: { value: 'vera@gmail.com' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Send request' }));
+    await waitFor(() => expect(sent('POST', '/gmail/access-request')).toHaveLength(1));
+    expect(sent('POST', '/gmail/access-request')[0].body).toEqual({ email: 'vera@gmail.com' });
+    expect(await screen.findByRole('dialog', { name: 'Gmail access requested' })).toHaveTextContent('vera@gmail.com');
+    expect(sent('POST', '/gmail/oauth/start')).toHaveLength(0);
+    expect(goTo.assign).not.toHaveBeenCalled();
+  });
+
+  it('shows a pending request in Settings and lets the user change the address', async () => {
+    backend(requested);
+    renderAt('/app/settings');
+    expect(await screen.findByText('Access requested')).toBeVisible();
+    expect(screen.getByText(/Access requested for vera@gmail.com/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Gmail access requested' }));
+    const dialog = screen.getByRole('dialog', { name: 'Gmail access requested' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Change address' }));
+    expect(screen.getByRole('dialog', { name: 'Request Gmail access' })).toBeVisible();
+    expect(screen.getByLabelText('Gmail address')).toHaveValue('vera@gmail.com');
+  });
+
+  it('keeps the normal Connect Gmail flow for approved accounts', async () => {
+    backend({ ...disconnected, access: { approved: true, request: null } });
+    renderAt('/app/settings');
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect Gmail' }));
+    expect(within(screen.getByRole('dialog', { name: 'Connect Gmail' })).getByRole('button', { name: 'Continue to Google' })).toBeVisible();
+  });
+});

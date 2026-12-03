@@ -382,12 +382,22 @@ export interface GmailSync {
   retryAt?: string | null;
 }
 
+/**
+ * While the Google app is in testing, only approved accounts can connect Gmail. Others request access first.
+ * Sent only while Gmail is not connected; a missing value means connecting is allowed.
+ */
+export interface GmailAccess {
+  approved: boolean;
+  request: { email: string; status: 'pending' | 'approved'; requestedAt: string | null } | null;
+}
+
 export interface GmailStatus {
   /** False when the server has no Google OAuth configuration. */
   available: boolean;
   pendingReviewCount: number;
   connection: { state: GmailConnectionState; email?: string; connectedAt?: string; timezone?: string };
   sync: GmailSync | null;
+  access?: GmailAccess;
 }
 
 export type GmailReviewKind = 'new_application' | 'ambiguous_link' | 'status_change' | 'schedule_change';

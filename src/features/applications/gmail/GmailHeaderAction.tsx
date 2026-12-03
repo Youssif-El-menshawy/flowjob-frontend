@@ -5,6 +5,7 @@ import { ApiError } from '@/shared/api/client';
 import { qk, useGmail, useSyncGmail } from '@/shared/api/queries';
 import type { GmailStatus } from '@/shared/api/types';
 import { GmailConnectDialog } from './GmailConnectDialog';
+import { connectLabel } from './gmailLabels';
 import { useGmailOAuth } from './useGmailOAuth';
 import { Button, ButtonLink } from '@/shared/ui/Button';
 import { useToast } from '@/shared/ui/Overlay';
@@ -89,6 +90,7 @@ export function GmailHeaderAction({
     <GmailConnectDialog
       open={dialog !== null}
       reconnect={dialog === 'reconnect'}
+      access={gmail.data?.access}
       loading={oauth.isPending}
       onClose={() => setDialog(null)}
       onContinue={() => oauth.begin(dialog ?? 'connect')}
@@ -101,7 +103,7 @@ export function GmailHeaderAction({
       return (
         <>
           <Button variant="secondary" onClick={() => setDialog(action)}>
-            {action === 'connect' ? 'Connect Gmail' : 'Reconnect Gmail'}
+            {action === 'connect' ? connectLabel(gmail.data) : 'Reconnect Gmail'}
           </Button>
           {dialogEl}
         </>
