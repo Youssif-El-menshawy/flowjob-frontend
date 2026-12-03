@@ -679,19 +679,25 @@ export default function DashboardPage() {
           </>
         }
         actions={
-          <>
-            {/* Gmail is the secondary action (Add application only when Gmail is not available on this server). */}
-            <GmailHeaderAction
-              fallback={
-                !isNew && (
-                  <ButtonLink to="/app/applications/new" variant="secondary">
-                    Add application
-                  </ButtonLink>
-                )
-              }
-            />
-            {!isNew && <ButtonLink to="/app/match">Check a job match</ButtonLink>}
-          </>
+          // Until we know whether this is a new user, show a placeholder: otherwise the header briefly shows
+          // Check a job match and the Gmail button before a new user's setup view replaces them.
+          loading ? (
+            <Skeleton className="h-11 w-44 rounded-full" />
+          ) : (
+            <>
+              {/* Gmail is the secondary action (Add application only when Gmail is not available on this server). */}
+              <GmailHeaderAction
+                fallback={
+                  !isNew && (
+                    <ButtonLink to="/app/applications/new" variant="secondary">
+                      Add application
+                    </ButtonLink>
+                  )
+                }
+              />
+              {!isNew && <ButtonLink to="/app/match">Check a job match</ButtonLink>}
+            </>
+          )
         }
       />
 
