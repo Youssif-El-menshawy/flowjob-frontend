@@ -647,3 +647,12 @@ describe('Dashboard latest AI match', () => {
     expect(within(card).getByRole('link', { name: 'Check a job' })).toHaveAttribute('href', '/app/match');
   });
 });
+
+describe('DashboardPage header while loading', () => {
+  it('shows no header buttons until it knows whether the user is new (no flash of Check a job match)', () => {
+    mocks.apps = { data: undefined, isLoading: true, isError: false };
+    renderDashboard();
+    expect(within(header()).queryByRole('link', { name: 'Check a job match' })).toBeNull();
+    expect(within(header()).queryByRole('button', { name: /Gmail/ })).toBeNull();
+  });
+});
