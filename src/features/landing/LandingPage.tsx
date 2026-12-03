@@ -68,7 +68,7 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      <section className="mx-auto grid max-w-[1180px] items-center gap-14 px-6 pt-10 pb-24 lg:grid-cols-[1.05fr_1fr]">
+      <section className="mx-auto grid max-w-[1180px] items-center gap-14 px-6 pt-10 pb-24 lg:grid-cols-[1.05fr_1fr] lg:items-end">
         <div className="min-w-0 animate-in">
           <h1 className="text-5xl leading-[1.02] font-semibold sm:text-[64px]">
             From job search to job offer, in one place.
@@ -93,18 +93,13 @@ export default function LandingPage() {
                 id="try-job"
                 value={job}
                 onChange={(e) => setJob(e.target.value)}
-                placeholder="Paste a job post or title, e.g. Junior Frontend Developer at Allegro"
+                placeholder="Paste a job post or title"
                 className={`${controlClass()} min-h-12 flex-1`}
               />
               <Button type="submit" className="min-h-12 gap-2">
                 Check my match <Icon.arrowRight />
               </Button>
             </div>
-            <p className="mt-3 text-[13px] text-soft">
-              {authed
-                ? 'We will compare it with your CV.'
-                : 'Free account, under a minute. Then we compare the job with your own CV, not a guess.'}
-            </p>
           </form>
         </div>
         <div
